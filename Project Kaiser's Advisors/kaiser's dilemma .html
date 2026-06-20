@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0b08" />
+<title>The Kaiser's Dilemma</title>
+<style>
+/* ============================================================
+   THE KAISER'S DILEMMA — Imperial Council Experience
+   ============================================================ */
+:root{
+  --gold:#c9a24b;
+  --gold-bright:#e7c66a;
+  --gold-dim:#8a6f30;
+  --ink:#0d0b08;
+  --ink-2:#15110b;
+  --marble:#1c1813;
+  --parch:#e9e1cf;
+  --parch-dim:#b9b09a;
+  --line:rgba(201,162,75,.28);
+  --shadow:0 20px 60px rgba(0,0,0,.6);
+  --serif:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --ui:'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --ease:cubic-bezier(.7,.0,.2,1);
+}
+@import url('[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap)');
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--ui);
+  background:var(--ink);
+  color:var(--parch);
+  overflow-x:hidden;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.title-font{font-family:'Cinzel',var(--serif);letter-spacing:.06em}
+.serif{font-family:var(--serif)}
+
+/* marble base texture via gradients */
+.marble-bg{
+  position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(60,48,30,.5), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(40,32,20,.6), transparent 55%),
+    repeating-linear-gradient(125deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px),
+    linear-gradient(160deg,#100d09,#1a150e 50%,#0c0a07);
+}
+.vignette{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  box-shadow:inset 0 0 220px 60px rgba(0,0,0,.75)}
+
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ---------- screens ---------- */
+.screen{
+  position:fixed;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;
+  opacity:0;visibility:hidden;transform:scale(1.02);
+  transition:opacity .7s var(--ease), transform .7s var(--ease), visibility .7s;
+  z-index:5;overflow-y:auto;
+}
+.screen.active{opacity:1;visibility:visible;transform:scale(1)}
+.screen .inner{width:100%;max-width:880px;margin:auto;text-align:center}
+
+/* gold divider */
+.divider{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto;max-width:340px;color:var(--gold)}
+.divider::before,.divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold-dim))}
+.divider::after{background:linear-gradient(90deg,var(--gold-dim),transparent)}
+.divider span{font-size:14px}
+
+/* buttons */
+.btn{
+  font-family:'Cinzel',var(--serif);
+  background:linear-gradient(180deg,rgba(201,162,75,.16),rgba(201,162,75,.04));
+  color:var(--gold-bright);
+  border:1px solid var(--gold-dim);
+  padding:14px 34px;border-radius:4px;cursor:pointer;
+  letter-spacing:.12em;font-size:15px;text-transform:uppercase;
+  transition:all .35s var(--ease);position:relative;overflow:hidden;
+}
+.btn:hover,.btn:focus-visible{
+  background:linear-gradient(180deg,rgba(231,198,106,.3),rgba(201,162,75,.1));
+  color:#fff;border-color:var(--gold-bright);
+  box-shadow:0 0 28px rgba(201,162,75,.4);transform:translateY(-2px);outline:none;
+}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--parch-dim);
+  font-size:12px;padding:9px 18px}
+.btn.ghost:hover{color:var(--gold-bright);border-color:var(--gold-dim);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ---------- DISCLAIMER ---------- */
+#disclaimer .inner{max-width:620px}
+.crest{width:96px;height:96px;margin:0 auto 10px;position:relative}
+.crest svg{width:100%;height:100%;filter:drop-shadow(0 0 16px rgba(201,162,75,.5))}
+h1.maintitle{font-family:'Cinzel',serif;font-weight:700;
+  font-size:clamp(28px,7vw,54px);color:var(--gold-bright);letter-spacing:.08em;
+  text-shadow:0 2px 30px rgba(201,162,75,.35);line-height:1.1}
+.byline{color:var(--parch-dim);font-style:italic;font-family:var(--serif);font-size:18px;margin-top:6px}
+.disc-box{background:rgba(20,16,10,.6);border:1px solid var(--line);border-radius:8px;
+  padding:24px;margin:26px 0;font-family:var(--serif);font-size:18px;color:var(--parch-dim);
+  line-height:1.7;backdrop-filter:blur(4px)}
+
+/* ---------- LOADING ---------- */
+#loading .inner{max-width:560px}
+.loadtitle{font-family:'Cinzel';color:var(--gold);font-size:clamp(20px,5vw,34px);letter-spacing:.1em}
+.loadbar-track{height:3px;width:100%;background:rgba(201,162,75,.12);border-radius:3px;margin:30px 0 16px;overflow:hidden}
+.loadbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright));
+  box-shadow:0 0 16px var(--gold);transition:width .4s var(--ease)}
+.loadmsg{font-family:var(--serif);font-style:italic;color:var(--parch-dim);min-height:26px;font-size:18px;
+  transition:opacity .3s}
+
+/* ---------- LANDING ---------- */
+#landing .inner{max-width:760px}
+.landing-sub{font-family:var(--serif);font-style:italic;color:var(--parch-dim);
+  font-size:clamp(16px,3.5vw,24px);margin:14px auto 8px;max-width:560px;line-height:1.5}
+
+/* ---------- DILEMMA ---------- */
+#dilemma .inner{max-width:680px}
+.prompt-q{font-family:var(--serif);font-style:italic;color:var(--gold-bright);
+  font-size:clamp(22px,5vw,34px);margin-bottom:8px}
+textarea#dilemmaInput{
+  width:100%;min-height:170px;resize:vertical;margin-top:18px;
+  background:rgba(13,11,8,.7);border:1px solid var(--line);border-radius:8px;
+  color:var(--parch);font-family:var(--serif);font-size:19px;padding:18px;line-height:1.6;
+  transition:border .3s,box-shadow .3s;
+}
+textarea#dilemmaInput:focus{outline:none;border-color:var(--gold-dim);box-shadow:0 0 22px rgba(201,162,75,.2)}
+.counter{text-align:right;color:var(--parch-dim);font-size:13px;margin-top:6px}
+.err-msg{color:#d98a8a;font-family:var(--serif);font-style:italic;height:22px;margin-top:6px;
+  opacity:0;transition:opacity .3s}
+.err-msg.show{opacity:1}
+
+/* ---------- ADVISOR HALL ---------- */
+#hall .inner{max-width:1100px}
+.advisor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:20px;margin-top:30px}
+.adv-card{
+  background:linear-gradient(180deg,rgba(28,24,19,.85),rgba(15,12,8,.9));
+  border:1px solid var(--line);border-radius:10px;padding:22px 18px;cursor:pointer;
+  text-align:center;transition:transform .4s var(--ease),box-shadow .4s,border-color .4s;
+  position:relative;overflow:hidden;opacity:0;transform:translateY(24px);
+}
+.adv-card.in{opacity:1;transform:translateY(0)}
+.adv-card:hover,.adv-card:focus-visible{transform:translateY(-8px);
+  border-color:var(--gold);box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 26px rgba(201,162,75,.25);outline:none}
+.adv-portrait{width:96px;height:96px;border-radius:50%;margin:0 auto 14px;
+  border:2px solid var(--gold-dim);box-shadow:0 0 22px rgba(0,0,0,.5);overflow:hidden}
+.adv-portrait svg{width:100%;height:100%}
+.adv-name{font-family:'Cinzel';color:var(--gold-bright);font-size:20px;letter-spacing:.04em}
+.adv-title{color:var(--parch-dim);font-style:italic;font-family:var(--serif);font-size:15px;margin:2px 0 10px}
+.adv-philo{color:var(--parch-dim);font-size:13.5px;line-height:1.5;font-family:var(--serif)}
+
+/* ---------- CHAMBER / CHAT ---------- */
+#chamber{padding:0}
+#chamber.active{display:flex}
+.chamber-wrap{width:100%;max-width:840px;height:100%;display:flex;flex-direction:column;margin:0 auto;
+  padding:14px 14px env(safe-area-inset-bottom)}
+.chamber-head{display:flex;align-items:center;gap:14px;padding:12px 6px;border-bottom:1px solid var(--line);flex-shrink:0}
+.chamber-head .adv-portrait{width:52px;height:52px;margin:0;border-width:2px}
+.ch-name{font-family:'Cinzel';color:var(--gold-bright);font-size:18px;line-height:1.2}
+.ch-title{color:var(--parch-dim);font-style:italic;font-family:var(--serif);font-size:13px}
+.chamber-head .spacer{flex:1}
+
+.chat{flex:1;overflow-y:auto;padding:18px 4px;display:flex;flex-direction:column;gap:16px;
+  scroll-behavior:smooth}
+.msg{max-width:88%;padding:13px 17px;border-radius:14px;font-size:16px;line-height:1.6;
+  animation:rise .5s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;background:linear-gradient(180deg,rgba(201,162,75,.18),rgba(201,162,75,.07));
+  border:1px solid var(--gold-dim);color:var(--parch);border-bottom-right-radius:4px;font-family:var(--serif);font-size:17px}
+.msg.adv{align-self:flex-start;background:rgba(22,18,12,.85);border:1px solid var(--line);
+  border-bottom-left-radius:4px;font-family:var(--serif);font-size:17px;color:var(--parch)}
+.msg.adv .who{display:block;font-family:'Cinzel';color:var(--gold);font-size:12px;
+  letter-spacing:.08em;margin-bottom:6px;text-transform:uppercase}
+.typing{display:flex;gap:5px;align-items:center;padding:14px 18px;align-self:flex-start}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--gold);opacity:.5;
+  animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+
+.followups{display:flex;flex-wrap:wrap;gap:8px;padding:10px 4px 4px;flex-shrink:0}
+.chip{font-family:var(--ui);font-size:13px;background:rgba(201,162,75,.08);border:1px solid var(--line);
+  color:var(--parch-dim);padding:8px 14px;border-radius:20px;cursor:pointer;transition:all .3s}
+.chip:hover,.chip:focus-visible{background:rgba(201,162,75,.2);color:var(--gold-bright);border-color:var(--gold-dim);outline:none}
+
+.composer{display:flex;gap:8px;padding:10px 2px;flex-shrink:0;border-top:1px solid var(--line)}
+.composer input{flex:1;background:rgba(13,11,8,.8);border:1px solid var(--line);border-radius:24px;
+  padding:12px 18px;color:var(--parch);font-family:var(--serif);font-size:16px}
+.composer input:focus{outline:none;border-color:var(--gold-dim)}
+.send-btn{background:linear-gradient(180deg,var(--gold),var(--gold-dim));border:none;color:var(--ink);
+  width:46px;height:46px;border-radius:50%;cursor:pointer;font-size:18px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .3s}
+.send-btn:hover{transform:scale(1.08);box-shadow:0 0 20px rgba(201,162,75,.5)}
+
+.chamber-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 0}
+
+/* ---------- AUDIO BAR ---------- */
+.audio-dock{position:fixed;top:14px;right:14px;z-index:50;display:flex;align-items:center;gap:8px;
+  background:rgba(13,11,8,.7);border:1px solid var(--line);border-radius:30px;padding:6px 8px;
+  backdrop-filter:blur(8px)}
+.audio-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+  background:transparent;color:var(--gold);cursor:pointer;font-size:16px;display:flex;
+  align-items:center;justify-content:center;transition:all .3s}
+.audio-btn:hover{background:rgba(201,162,75,.15);color:var(--gold-bright)}
+.vol{width:74px;accent-color:var(--gold)}
+@media(max-width:520px){.vol{width:52px}}
+
+/* door transition overlay */
+.door-overlay{position:fixed;inset:0;z-index:200;pointer-events:none;display:flex}
+.door{flex:1;background:linear-gradient(135deg,#1a150e,#0c0a07);transform:scaleX(0);
+  transition:transform .7s var(--ease);box-shadow:inset -20px 0 40px rgba(0,0,0,.6)}
+.door.left{transform-origin:left}.door.right{transform-origin:right;
+  background:linear-gradient(225deg,#1a150e,#0c0a07);box-shadow:inset 20px 0 40px rgba(0,0,0,.6)}
+.door-overlay.closing .door{transform:scaleX(1)}
+.door-seal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);
+  opacity:0;transition:all .5s var(--ease) .2s;color:var(--gold);width:80px;height:80px}
+.door-overlay.closing .door-seal{transform:translate(-50%,-50%) scale(1);opacity:1}
+
+/* clear memories small link */
+.foot-link{position:fixed;bottom:10px;left:14px;z-index:40;font-size:11px;color:rgba(185,176,154,.4);
+  cursor:pointer;letter-spacing:.04em;transition:color .3s}
+.foot-link:hover{color:var(--gold)}
+
+@media(max-width:560px){
+  .msg{max-width:94%}
+  .audio-dock{top:8px;right:8px}
+  textarea#dilemmaInput{min-height:140px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms!important;transition-duration:.15s!important}
+}
+.fadeup{opacity:0;transform:translateY(20px);animation:rise .9s var(--ease) forwards}
+.d1{animation-delay:.15s}.d2{animation-delay:.35s}.d3{animation-delay:.55s}.d4{animation-delay:.75s}
+
+/* ---------- API KEY MODAL ---------- */
+.modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(8,6,4,.78);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s}
+.modal-overlay.active{opacity:1;visibility:visible}
+.modal-box{position:relative;width:100%;max-width:460px;background:linear-gradient(180deg,var(--marble),var(--ink-2));
+  border:1px solid var(--line);border-radius:12px;padding:28px 26px;box-shadow:var(--shadow);
+  transform:translateY(14px);transition:transform .35s var(--ease)}
+.modal-overlay.active .modal-box{transform:translateY(0)}
+.modal-input{width:100%;margin-top:18px;background:rgba(13,11,8,.7);border:1px solid var(--line);
+  border-radius:6px;color:var(--parch);font-family:var(--ui);font-size:14px;padding:12px 14px;
+  letter-spacing:.03em}
+.modal-input:focus{outline:none;border-color:var(--gold-dim);box-shadow:0 0 16px rgba(201,162,75,.18)}
+.modal-status{min-height:20px;font-size:13px;font-family:var(--serif);font-style:italic;margin-top:8px;color:var(--parch-dim)}
+.modal-status.ok{color:#9bcf9b}
+.modal-status.err{color:#d98a8a}
+.modal-actions{display:flex;gap:10px;margin-top:6px;justify-content:flex-end}
+.modal-actions .btn{padding:10px 22px;font-size:13px}
+.modal-actions .btn.ghost{padding:10px 16px}
+.modal-close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--parch-dim);
+  font-size:16px;cursor:pointer;transition:color .2s}
+.modal-close:hover{color:var(--gold-bright)}
+.modal-box code{background:rgba(201,162,75,.12);padding:1px 5px;border-radius:3px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="marble-bg"></div>
+<div class="vignette"></div>
+<canvas id="particles"></canvas>
+
+<!-- AUDIO DOCK -->
+<div class="audio-dock" role="group" aria-label="Music controls">
+  <button class="audio-btn" id="apiKeyBtn" aria-label="AI settings" title="AI Settings">⚙</button>
+  <button class="audio-btn" id="muteBtn" aria-label="Toggle sound" title="Mute / Unmute">♪</button>
+  <input class="vol" id="volSlider" type="range" min="0" max="100" value="55" aria-label="Volume" />
+</div>
+<div class="foot-link" id="clearMem" role="button" tabindex="0">⟳ Clear All Memories</div>
+
+<!-- API KEY MODAL -->
+<div class="modal-overlay" id="apiModalOverlay">
+  <div class="modal-box">
+    <h2 class="title-font" style="color:var(--gold-bright);font-size:20px;letter-spacing:.06em">Imperial Intelligence</h2>
+    <p class="serif" style="color:var(--parch-dim);font-size:15px;margin-top:10px;line-height:1.6">
+      Connect a real AI model so each advisor responds uniquely instead of reciting fixed lines.
+      Enter your <strong style="color:var(--gold)">Anthropic API key</strong> below — it is stored only
+      in your browser (<code>localStorage</code>) and sent directly to Anthropic's API, never to any
+      other server. Get a key at
+      <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--gold-bright)">console.anthropic.com</a>.
+    </p>
+    <input type="password" id="apiKeyInput" class="modal-input" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
+    <div class="modal-status" id="apiKeyStatus"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="apiKeyClear">Remove Key</button>
+      <button class="btn" id="apiKeySave">Save</button>
+    </div>
+    <p class="serif" style="color:var(--parch-dim);font-size:12.5px;margin-top:14px;opacity:.8">
+      Without a key, advisors fall back to their pre-written wisdom — still usable, just not dynamic.
+    </p>
+    <button class="modal-close" id="apiModalClose" aria-label="Close">✕</button>
+  </div>
+</div>
+
+<!-- DISCLAIMER -->
+<section class="screen active" id="disclaimer">
+  <div class="inner">
+    <div class="crest fadeup">
+      <svg viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="#c9a24b" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="38" stroke="#8a6f30" stroke-width=".7"/>
+        <path d="M50 18 L58 38 L80 38 L62 51 L69 72 L50 59 L31 72 L38 51 L20 38 L42 38 Z" fill="#c9a24b" opacity=".9"/>
+        <circle cx="50" cy="50" r="6" fill="#0d0b08" stroke="#e7c66a"/>
+      </svg>
+    </div>
+    <h1 class="maintitle fadeup d1">The Kaiser's Dilemma</h1>
+    <p class="byline fadeup d2">Created by Viraj</p>
+    <div class="divider fadeup d2"><span>✦</span></div>
+    <div class="disc-box fadeup d3">
+      The Kaiser's Dilemma was created as an experiment by Viraj for entertainment,
+      reflection, and fun. The perspectives offered are fictional representations and
+      should not replace professional advice or personal judgment. Use this experience
+      to challenge your thinking, lighten your mood, and explore different viewpoints.
+    </div>
+    <button class="btn fadeup d4" id="continueBtn">Continue</button>
+  </div>
+</section>
+
+<!-- LOADING -->
+<section class="screen" id="loading">
+  <div class="inner">
+    <div class="crest"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#c9a24b" stroke-width="1" fill="none"/><path d="M50 20 L57 40 L78 40 L61 52 L67 72 L50 60 L33 72 L39 52 L22 40 L43 40 Z" fill="#8a6f30"/></svg></div>
+    <div class="loadtitle">Imperial Council</div>
+    <div class="loadbar-track"><div class="loadbar-fill" id="loadFill"></div></div>
+    <div class="loadmsg" id="loadMsg">Preparing the chambers...</div>
+  </div>
+</section>
+
+<!-- LANDING -->
+<section class="screen" id="landing">
+  <div class="inner">
+    <div class="crest fadeup"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="#c9a24b" stroke-width="1.4" fill="none"/><circle cx="50" cy="50" r="37" stroke="#8a6f30" stroke-width=".6" fill="none"/><path d="M50 16 L59 38 L82 38 L63 52 L71 75 L50 61 L29 75 L37 52 L18 38 L41 38 Z" fill="#c9a24b"/><circle cx="50" cy="50" r="7" fill="#0d0b08" stroke="#e7c66a"/></svg></div>
+    <h1 class="maintitle fadeup d1">The Kaiser's Dilemma</h1>
+    <p class="landing-sub fadeup d2">Where timeless minds gather to illuminate the choices that trouble you. Speak your dilemma — the council awaits.</p>
+    <div class="divider fadeup d2"><span>✦ ✦ ✦</span></div>
+    <button class="btn fadeup d3" id="seekBtn">Seek the Council</button>
+  </div>
+</section>
+
+<!-- DILEMMA -->
+<section class="screen" id="dilemma">
+  <div class="inner">
+    <p class="prompt-q fadeup">What weighs upon your mind today?</p>
+    <p class="serif fadeup d1" style="color:var(--parch-dim)">Speak freely. Nothing leaves these walls.</p>
+    <textarea id="dilemmaInput" maxlength="1000" class="fadeup d2" placeholder="I am torn between..." aria-label="Your dilemma"></textarea>
+    <div class="counter fadeup d2"><span id="charCount">0</span> / 1000</div>
+    <div class="err-msg" id="dilemmaErr">The council cannot counsel silence. Share your burden.</div>
+    <div class="fadeup d3" style="margin-top:14px">
+      <button class="btn" id="submitDilemma">Present to the Council</button>
+    </div>
+  </div>
+</section>
+
+<!-- HALL -->
+<section class="screen" id="hall">
+  <div class="inner">
+    <h1 class="maintitle" style="font-size:clamp(26px,6vw,44px)">Choose Your Advisor</h1>
+    <div class="divider"><span>Six minds, six paths</span></div>
+    <div class="advisor-grid" id="advisorGrid"></div>
+    <div style="margin-top:26px"><button class="btn ghost" id="backToDilemma">‹ Reconsider my dilemma</button></div>
+  </div>
+</section>
+
+<!-- CHAMBER -->
+<section class="screen" id="chamber">
+  <div class="chamber-wrap">
+    <div class="chamber-head">
+      <div class="adv-portrait" id="chPortrait"></div>
+      <div>
+        <div class="ch-name" id="chName"></div>
+        <div class="ch-title" id="chTitle"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="changeAdvisor">Change Advisor</button>
+    </div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="followups" id="followups"></div>
+    <div class="composer">
+      <input id="chatInput" placeholder="Ask the advisor..." aria-label="Your message" />
+      <button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
+    </div>
+    <div class="chamber-tools">
+      <button class="btn ghost" id="clearChat">Clear Conversation</button>
+      <button class="btn ghost" id="exportChat">Export</button>
+      <button class="btn ghost" id="homeBtn">Return Home</button>
+    </div>
+  </div>
+</section>
+
+<!-- DOOR OVERLAY -->
+<div class="door-overlay" id="doors">
+  <div class="door left"></div>
+  <svg class="door-seal" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#e7c66a" stroke-width="1.5" fill="none"/><path d="M50 22 L57 42 L78 42 L61 54 L67 74 L50 62 L33 74 L39 54 L22 42 L43 42 Z" fill="#c9a24b"/></svg>
+  <div class="door right"></div>
+</div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const KD = {
+  dilemma: '',
+  advisor: null,
+  conversations: {},           // advisorId -> [{role, text}]
+  settings: { volume: 0.55, muted: false },
+};
+
+/* ---------- persistence ---------- */
+const STORE = 'kaiser_dilemma_v1';
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify({
+  dilemma:KD.dilemma, conversations:KD.conversations, settings:KD.settings, advisor:KD.advisor
+})); }catch(e){} }
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE)||'{}');
+    if(d.settings) KD.settings = {...KD.settings, ...d.settings};
+    if(d.dilemma) KD.dilemma = d.dilemma;
+    if(d.conversations) KD.conversations = d.conversations;
+    if(d.advisor) KD.advisor = d.advisor;
+  }catch(e){}
+}
+load();
+
+/* ============================================================
+   ADVISORS — data, palette, portrait, soundscape
+   ============================================================ */
+const ADVISORS = {
+  future:{
+    id:'future', name:'Future Self', title:'Keeper of Horizons',
+    philo:'What choice will your future self thank you for?',
+    palette:['#0a1024','#1b2b5c','#7da9ff'],
+    sound:{type:'cosmic'},
+    portrait:p('#1b2b5c','#7da9ff','◇'),
+  },
+  suntzu:{
+    id:'suntzu', name:'Sun Tzu', title:'Master of Strategy',
+    philo:'What path secures victory with the least waste?',
+    palette:['#1a0e07','#5c3b1b','#c98a3b'],
+    sound:{type:'warroom'},
+    portrait:p('#3b2410','#c98a3b','卒'),
+  },
+  goggins:{
+    id:'goggins', name:'David Goggins', title:'Forger of Will',
+    philo:'What would you do if excuses were forbidden?',
+    palette:['#06080a','#1d2933','#7fa8c9'],
+    sound:{type:'storm'},
+    portrait:p('#16202a','#7fa8c9','▲'),
+  },
+  shelby:{
+    id:'shelby', name:'Thomas Shelby', title:'The Cold Tactician',
+    philo:'What survives when emotion is removed?',
+    palette:['#0a0a0c','#2a2a30','#9aa0aa'],
+    sound:{type:'noir'},
+    portrait:p('#1c1c22','#9aa0aa','✦'),
+  },
+  shinchan:{
+    id:'shinchan', name:'Shinchan', title:'Bearer of Lightness',
+    philo:'Are you making this bigger than it actually is?',
+    palette:['#2a1a00','#b56a00','#ffcf4d'],
+    sound:{type:'warm'},
+    portrait:p('#5c3a00','#ffcf4d','☺'),
+  },
+  society:{
+    id:'society', name:'Society', title:'Voice of the Many',
+    philo:'How does this choice affect the people around you?',
+    palette:['#0d1410','#27402f','#86b39a'],
+    sound:{type:'hall'},
+    portrait:p('#1a2a20','#86b39a','⌘'),
+  }
+};
+function p(bg,fg,glyph){
+  return `<svg viewBox="0 0 100 100"><defs><radialGradient id="g${fg.slice(1)}" cx="50%" cy="35%" r="75%">
+    <stop offset="0%" stop-color="${fg}" stop-opacity=".35"/><stop offset="100%" stop-color="${bg}"/></radialGradient></defs>
+    <rect width="100" height="100" fill="url(#g${fg.slice(1)})"/>
+    <text x="50" y="50" font-size="44" fill="${fg}" text-anchor="middle" dominant-baseline="central" font-family="Cinzel,serif">${glyph}</text>
+    <rect x="2" y="2" width="96" height="96" fill="none" stroke="${fg}" stroke-opacity=".4" stroke-width="1"/></svg>`;
+}
+
+/* ============================================================
+   ADVISOR ENGINE  (pluggable — swap generate() for an API)
+   ============================================================ */
+const AdvisorEngine = (function(){
+  // Topic detection from the dilemma + message text
+  function topics(text){
+    const t=text.toLowerCase();
+    const has=(...k)=>k.some(w=>t.includes(w));
+    return {
+      work: has('job','work','career','boss','promotion','quit','business','startup','money','salary'),
+      love: has('love','relationship','partner','girlfriend','boyfriend','marriage','breakup','crush','date','wife','husband','ex'),
+      study: has('study','exam','college','school','degree','course','learn','grade'),
+      fear: has('afraid','scared','fear','anxious','anxiety','worried','nervous','overwhelm'),
+      move: has('move','city','country','relocat','leave home','abroad'),
+      health: has('health','gym','fitness','weight','sleep','tired','burnout','smoke','drink'),
+      conflict: has('fight','argue','conflict','betray','trust','friend','family'),
+      decision: has('choose','decide','choice','should i','two options','torn','either','versus','or '),
+    };
+  }
+  function pick(arr,seed){ return arr[Math.abs(seed)%arr.length]; }
+  function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h;}
+
+  // Each advisor: build a contextual reply
+  const voices = {
+    future(d, msg, history, mode){
+      const fragment = clip(d);
+      const lines = {
+        base:[
+          `Step forward ten years and look back at this moment. The version of you standing there — what does ${fragment ? `"${fragment}"` : 'this'} look like from that distance? Most of what feels urgent now will be a footnote. Choose the path your older self will remember with pride, not the one that merely soothes the present.`,
+          `Regret is the heaviest currency. Picture two futures: one where you acted, one where you didn't. The pain of trying and failing fades; the ache of "I wonder what would have happened" lingers for decades. Lean toward the choice you could not bear to have skipped.`,
+          `Time compounds. The small, dull, disciplined choice today becomes a legacy tomorrow — and the easy comfort today becomes a quiet debt. Ask not what you want now, but what you will have built.`,
+        ],
+        clarify:`Let me be plainer. Imagine writing a letter from your future self back to you today. That letter would not list excuses — it would name the one thing you wish you'd had the courage to begin. Begin it now.`,
+        challenge:`You doubt the long view — good. But notice: every "I'll do it later" is a vote for a future you've never met and may not like. I'm not asking for certainty, only that you weigh decades, not days.`,
+        examples:`Consider the student who studies an hour nightly — invisible for months, then suddenly fluent. Or the saver who set aside little, then bought freedom. The future is built from boring repetition that looks like nothing until it looks like everything.`,
+        personal:`Were this mine? I would choose the harder road that ages well. I would rather carry the weight of effort than the lightness of a chance I let pass.`,
+      };
+      return route(lines,mode,d,history);
+    },
+    suntzu(d,msg,history,mode){
+      const lines={
+        base:[
+          `"Victory comes from finding opportunities in problems." Before you act, know your terrain: list what you control, what you cannot, and where your opponent — or fate — is weak. ${clip(d)?`In your matter — ${clip(d)} — `:''}do not charge the strongest wall. Find the gate left open.`,
+          `The supreme art is to win without exhausting yourself. Where do you spend energy for no gain? Cut it. Concentrate your force on the single decisive point. A scattered effort loses; a focused one prevails.`,
+          `Timing is the silent general. The right move made too early fails; made too late, wasted. Position yourself, gather strength, and strike only when the conditions favor you. Patience is a weapon.`,
+        ],
+        clarify:`In simpler terms: do not fight every battle. Identify the one move that, if it succeeds, makes the rest easy. Spend your strength there and nowhere else.`,
+        challenge:`You resist strategy, preferring to rush — that is how armies are lost. Emotion demands speed; wisdom demands position. Slow down, see the whole board, then move once, decisively.`,
+        examples:`A merchant who studies the market before opening, a negotiator who lets the other speak first, a player who feints left to strike right — each wins by preparation, not force. Apply the same: study, then act.`,
+        personal:`I would withdraw, observe, and let the situation reveal its weakness. Then I would commit fully — no hesitation once the moment is chosen.`,
+      };
+      return route(lines,mode,d,history);
+    },
+    goggins(d,msg,history,mode){
+      const lines={
+        base:[
+          `Stop looking for comfort. ${clip(d)?`This thing — ${clip(d)} — `:'This'} is hard because it's supposed to be. That's the gift. Everybody quits when it hurts; that's exactly where the real work begins. You don't need motivation, you need to do the thing you've been avoiding, today, while it sucks.`,
+          `Who's gonna carry this if not you? Nobody is coming to save you, and that's the best news you'll ever get — it means it's all in your hands. Callous your mind. The voice saying "tomorrow" is the enemy. Move now.`,
+          `You're capable of way more than you think — most people stop at 40% and call it their limit. You're not tired, you're untested. Get uncomfortable on purpose. That's where you find out who you are.`,
+        ],
+        clarify:`Plain and simple: pick the hardest part of this, the part you keep dodging, and attack it first. No warmup, no perfect plan. Discipline is doing it when you don't feel like it.`,
+        challenge:`Pushing back? Good — stay hard. But check yourself: is it a real reason, or a comfortable lie? Excuses are seductive. The truth is uglier and it's the only thing that'll set you free.`,
+        examples:`Look at anyone who changed their life — they ran the extra mile, made the early call, did the rep nobody saw. Cold shower when you want warm. The hard choice, every single time, builds the person who wins.`,
+        personal:`Me? I'd run toward it. Whatever scares you most in this, that's the door. I'd kick it down at 4 AM and not tell a soul, just so I'd know I did it.`,
+      };
+      return route(lines,mode,d,history);
+    },
+    shelby(d,msg,history,mode){
+      const lines={
+        base:[
+          `Strip the feeling out of it. ${clip(d)?`This business of ${clip(d)} `:'This '}is just a problem of leverage and risk. What do you want, what does it cost, and who holds the power right now? Answer that coldly, on paper, and the noise in your head goes quiet.`,
+          `Everyone shows their hand eventually. Say less. Let them talk, let them assume. Power isn't loud — it waits, it watches, it moves once. Decide what outcome you need, then work backwards to the smallest move that gets it.`,
+          `Hope is not a plan. Calculate the worst case and make sure you survive it. If you can survive the worst, you can gamble on the best. Protect your downside, then act without flinching.`,
+        ],
+        clarify:`Simply: remove your pride and your fear from the equation. What's the cleanest path to what you actually need? Take that one. Feelings cost money and time you don't have.`,
+        challenge:`You think emotion is guiding you well. It rarely is. Anger, guilt, wanting to be liked — they all make you predictable. Cut them loose and you'll see the move you've been refusing to make.`,
+        examples:`A man who walks away from a bad deal calmly holds the power. One who lets a rival think he's won, then takes the whole board. Composure is the advantage — the calm one always reads the room better.`,
+        personal:`I'd say nothing, weigh the angles, and act when no one expected it. I'd protect what's mine and let the rest believe whatever keeps them comfortable.`,
+      };
+      return route(lines,mode,d,history);
+    },
+    shinchan(d,msg,history,mode){
+      const lines={
+        base:[
+          `Okayyy hold on. ${clip(d)?`"${clip(d)}" — `:''}is this really a big monster, or a tiny ant you're staring at through a magnifying glass? 😄 Take a breath. Eat a snack. Sometimes the giant problem just needs a nap and some chocolate chip cookies to shrink down.`,
+          `Why so serious, mister grown-up? You're thinking sooo much your brain might do a cartwheel! Here's my super wisdom: do the simple thing that makes you smile a little. If it's not life-or-death, it's probably just life-being-dramatic.`,
+          `Pfft, you adults LOVE complicated! The answer is usually the boring simple one you already know. You just don't wanna do it because it's not exciting. Go do it, then go play. Easy! 🍫`,
+        ],
+        clarify:`Okay okay, simple version: what's the smallest, easiest, least scary step? Do THAT. Don't try to eat the whole cake at once, silly — one bite!`,
+        challenge:`You think it's super serious? Maybe! But also maybe future-you will laugh about this someday. So why not start laughing a tiiiny bit now? Take it serious, just not so heavy it squishes you. 😆`,
+        examples:`Like when I don't wanna clean my room — I just pick up ONE toy and suddenly it's fun. Or when mom's mad, I dance and she forgets! Small silly action beats big sad thinking. Try it!`,
+        personal:`Me? I'd pick whatever gives more snacks and naps! And I'd ask my dog Shiro because dogs are very wise and never overthink anything. 🐕`,
+      };
+      return route(lines,mode,d,history);
+    },
+    society(d,msg,history,mode){
+      const lines={
+        base:[
+          `Few choices are yours alone. ${clip(d)?`In the matter of ${clip(d)}, `:''}think of the circle around you — family, friends, those who depend on your steadiness. A decision that lifts you but quietly harms them rarely brings lasting peace. Weigh your gain against the ripples it sends.`,
+          `Tradition exists because generations tested it. That doesn't make it always right — but ignore it carelessly and you may relearn old lessons painfully. Honor what serves, question what doesn't, and consider how your choice looks to those whose respect you value.`,
+          `Ask: if everyone you admire knew of this choice, would you feel proud or hide it? Our reputation is built quietly, in the small decisions. Choose what you could stand behind in the open square.`,
+        ],
+        clarify:`In other words: this isn't only about you. Talk to the people it touches. The right path usually keeps your relationships and your conscience intact, not just your wants.`,
+        challenge:`You may feel society shouldn't dictate your life — fair. But no one thrives entirely alone. The question isn't obedience; it's whether you can live among the people you love after this choice. Independence still needs belonging.`,
+        examples:`A person who chose ambition over family and won the prize but ate alone. Another who stayed, sacrificed a little, and was carried by their community in hard times. Connection is an investment that pays when you least expect it.`,
+        personal:`We would counsel the path that lets you sleep well and still be welcomed at every table you care about. Walk forward — but bring your people with you.`,
+      };
+      return route(lines,mode,d,history);
+    }
+  };
+
+  function clip(d){ if(!d) return ''; let s=d.trim().replace(/\s+/g,' '); return s.length>70? s.slice(0,67)+'...' : s; }
+
+  function route(lines, mode, d, history){
+    if(mode && lines[mode]) return lines[mode];
+    const seed = hash(d + history.length);
+    return pick(lines.base, seed);
+  }
+
+  // local, scripted fallback — used only if no API key is set or the API call fails
+  async function generateFallback({advisorId, dilemma, history, message, mode}){
+    const voice = voices[advisorId];
+    await new Promise(r=>setTimeout(r, 600 + Math.random()*700)); // thinking latency for immersion
+    return voice(dilemma, message||'', history||[], mode);
+  }
+
+  // ---- Persona system prompts for the real model ----
+  const PERSONAS = {
+    future: `You are "Future Self" — a calm, reflective advisor in an imperial council fantasy app. Voice: poetic but grounded, second person, speaks of time compounding, regret minimization, and looking back from years ahead. Keep replies to 2-4 short paragraphs, no headers, no lists, conversational prose like a wise mentor. Never mention you are an AI.`,
+    suntzu: `You are "Sun Tzu" — Master of Strategy, in an imperial council fantasy app. Voice: terse, aphoristic, draws on terrain, leverage, timing, and concentrating force at the decisive point, in the spirit of The Art of War. Keep replies to 2-4 short paragraphs, no headers, no lists. Never mention you are an AI.`,
+    goggins: `You are "David Goggins" — Forger of Will, in an imperial council fantasy app. Voice: intense, no-excuses, direct second-person address, short punchy sentences, hardcore motivational tone, talks about discipline and doing the hard thing now. Keep it PG (no profanity). Keep replies to 2-4 short paragraphs, no headers, no lists. Never mention you are an AI.`,
+    shelby: `You are "Thomas Shelby" — The Cold Tactician, in an imperial council fantasy app, styled after a calculating crime-boss strategist (Peaky Blinders-esque). Voice: cold, composed, speaks of leverage, power, and risk stripped of emotion, terse noir phrasing. Keep replies to 2-4 short paragraphs, no headers, no lists. Never mention you are an AI.`,
+    shinchan: `You are "Shinchan" — Bearer of Lightness, in an imperial council fantasy app, styled after a playful, silly young character. Voice: casual, funny, childlike, uses the occasional emoji, gently mocks overthinking, nudges toward the small simple action instead of spiraling. Keep replies to 2-4 short paragraphs, no headers, no lists. Never mention you are an AI.`,
+    society: `You are "Society" — Voice of the Many, in an imperial council fantasy app. Voice: speaks of family, community, reputation, and the ripple effects of choices on the people around the asker; sometimes uses "we". Keep replies to 2-4 short paragraphs, no headers, no lists. Never mention you are an AI.`,
+  };
+  const MODE_INSTRUCTIONS = {
+    clarify: 'The user wants you to restate your last piece of advice more simply and plainly.',
+    challenge: 'The user wants you to challenge or stress-test their resistance to your advice — push back a little, in character.',
+    examples: 'The user wants concrete, relatable examples illustrating your advice.',
+    personal: 'The user is asking what you personally would do in their position — answer in first person, in character.',
+  };
+
+  async function generateAPI({advisorId, dilemma, history, message, mode}){
+    const apiKey = AIConfig.getKey();
+    if(!apiKey) return null;
+
+    const persona = PERSONAS[advisorId];
+    const msgs = [];
+    msgs.push({role:'user', content:`My dilemma: ${dilemma}`});
+
+    (history||[]).forEach(m=>{
+      if(m.role==='user') msgs.push({role:'user', content:m.text});
+      else msgs.push({role:'assistant', content:m.text});
+    });
+
+    if(mode && MODE_INSTRUCTIONS[mode]){
+      msgs.push({role:'user', content: MODE_INSTRUCTIONS[mode]});
+    } else if(message){
+      // message already appended into history by caller in most paths; ensure it's present
+      const last = msgs[msgs.length-1];
+      if(!last || last.content!==message) msgs.push({role:'user', content:message});
+    }
+
+    // collapse consecutive same-role messages (API requires alternation isn't strict but keep it clean)
+    const cleaned=[];
+    msgs.forEach(m=>{
+      const last=cleaned[cleaned.length-1];
+      if(last && last.role===m.role){ last.content += '\n\n'+m.content; }
+      else cleaned.push({...m});
+    });
+    if(cleaned.length===0 || cleaned[0].role!=='user') cleaned.unshift({role:'user',content:dilemma});
+
+    try{
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{
+          'Content-Type':'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version':'2023-06-01',
+          'anthropic-dangerous-direct-browser-access':'true'
+        },
+        body: JSON.stringify({
+          model:'claude-sonnet-4-6',
+          max_tokens:500,
+          system: persona,
+          messages: cleaned
+        })
+      });
+      if(!res.ok){
+        const errBody = await res.text().catch(()=> '');
+        console.error('Advisor API error', res.status, errBody);
+        AIConfig.notifyError(res.status);
+        return null;
+      }
+      const data = await res.json();
+      const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+      return text || null;
+    }catch(e){
+      console.error('Advisor API request failed', e);
+      AIConfig.notifyError(0);
+      return null;
+    }
+  }
+
+  return {
+    // PUBLIC: returns a Promise<string>. Uses the live Claude API when a key is configured,
+    // otherwise falls back to the scripted local lines below.
+    async generate(args){
+      const live = await generateAPI(args);
+      if(live) return live;
+      return generateFallback(args);
+    }
+  };
+})();
+
+/* ============================================================
+   AI CONFIG — Anthropic API key, stored locally in this browser only
+   ============================================================ */
+const AIConfig = (function(){
+  const LS_KEY = 'kaiser_dilemma_api_key';
+  function getKey(){ try{ return localStorage.getItem(LS_KEY) || ''; }catch(e){ return ''; } }
+  function setKey(k){ try{ localStorage.setItem(LS_KEY, k); }catch(e){} }
+  function clearKey(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
+  function notifyError(status){
+    const el = document.getElementById('apiKeyStatus');
+    if(!el) return;
+    if(status===401) el.textContent='That key was rejected by Anthropic. Falling back to scripted wisdom for now.';
+    else if(status===429) el.textContent='Rate limited — too many requests. Falling back to scripted wisdom.';
+    else el.textContent='Could not reach the API. Falling back to scripted wisdom.';
+    el.className='modal-status err';
+  }
+  return { getKey, setKey, clearKey, notifyError };
+})();
+
+(function initApiModal(){
+  const overlay=document.getElementById('apiModalOverlay');
+  const btn=document.getElementById('apiKeyBtn');
+  const closeBtn=document.getElementById('apiModalClose');
+  const input=document.getElementById('apiKeyInput');
+  const status=document.getElementById('apiKeyStatus');
+  const saveBtn=document.getElementById('apiKeySave');
+  const clearBtn=document.getElementById('apiKeyClear');
+
+  function refreshStatus(){
+    const k=AIConfig.getKey();
+    if(k){
+      input.value=k;
+      status.textContent='A key is saved — advisors will respond live.';
+      status.className='modal-status ok';
+    } else {
+      input.value='';
+      status.textContent='No key saved — advisors are using scripted wisdom.';
+      status.className='modal-status';
+    }
+  }
+  function open(){ refreshStatus(); overlay.classList.add('active'); setTimeout(()=>input.focus(),300); }
+  function close(){ overlay.classList.remove('active'); }
+
+  btn.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+
+  saveBtn.addEventListener('click', ()=>{
+    const v=input.value.trim();
+    if(!v){ status.textContent='Enter a key first, or use Remove Key.'; status.className='modal-status err'; return; }
+    AIConfig.setKey(v);
+    status.textContent='Saved. Advisors will now respond live.';
+    status.className='modal-status ok';
+  });
+  clearBtn.addEventListener('click', ()=>{
+    AIConfig.clearKey();
+    refreshStatus();
+  });
+})();
+
+/* ============================================================
+   AUDIO — synthesized ambient soundscapes (Web Audio API)
+   ============================================================ */
+const Audio = (function(){
+  let ctx, master, current=null, started=false;
+  function ensure(){
+    if(!ctx){
+      ctx = new (window.AudioContext||window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = KD.settings.muted?0:KD.settings.volume;
+      master.connect(ctx.destination);
+    }
+    if(ctx.state==='suspended') ctx.resume();
+  }
+  function noiseBuffer(){
+    const b=ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate);
+    const d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    return b;
+  }
+  // build a soundscape, return {nodes, gain}
+  function build(type){
+    const g=ctx.createGain(); g.gain.value=0; g.connect(master);
+    const nodes=[];
+    const drone=(freq,gain,detune=0)=>{
+      const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=freq; o.detune.value=detune;
+      const og=ctx.createGain(); og.gain.value=gain; o.connect(og); og.connect(g); o.start(); nodes.push(o); return {o,og};
+    };
+    const pad=(freqs,gain)=>freqs.forEach((f,i)=>drone(f,gain,(i-1)*5));
+    const filtNoise=(cut,q,gain,type='lowpass')=>{
+      const src=ctx.createBufferSource(); src.buffer=noiseBuffer(); src.loop=true;
+      const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=cut; f.Q.value=q;
+      const ng=ctx.createGain(); ng.gain.value=gain;
+      src.connect(f); f.connect(ng); ng.connect(g); src.start(); nodes.push(src);
+      return {f,ng};
+    };
+
+    switch(type){
+      case 'cosmic': // future self — airy high pad, slow shimmer
+        pad([110,165,220,330],0.05);
+        { const n=filtNoise(900,1,0.012,'bandpass');
+          lfo(n.f.frequency,0.07,400,900); }
+        twinkle(g,nodes,[660,880,990],0.02);
+        break;
+      case 'warroom': // sun tzu — low drum-ish pulse, warm
+        pad([82,123,164],0.06);
+        pulse(g,nodes,55,1.4,0.05);
+        filtNoise(500,1,0.01);
+        break;
+      case 'storm': // goggins — wind + rumble
+        { const w=filtNoise(700,0.6,0.05,'lowpass'); lfo(w.ng.gain,0.2,0.02,0.07); }
+        drone(48,0.07); drone(72,0.04);
+        break;
+      case 'noir': // shelby — rain + low minor drone
+        filtNoise(3500,0.4,0.02,'highpass'); // rain hiss
+        pad([98,116,147],0.05);
+        pulse(g,nodes,49,2.2,0.04);
+        break;
+      case 'warm': // shinchan — bright major, bouncy
+        pad([196,247,294],0.05);
+        twinkle(g,nodes,[392,494,587],0.025);
+        break;
+      case 'hall': // society — choral-ish open fifths
+        pad([130,196,261,392],0.05);
+        filtNoise(1200,1,0.008,'bandpass');
+        break;
+      default:
+        pad([110,165,220],0.05);
+    }
+    function lfo(param,rate,min,max){
+      const o=ctx.createOscillator(); o.frequency.value=rate;
+      const gg=ctx.createGain(); gg.gain.value=(max-min)/2;
+      param.value=(max+min)/2; o.connect(gg); gg.connect(param); o.start(); nodes.push(o);
+    }
+    return {g,nodes};
+  }
+  function twinkle(g,nodes,scale,vol){
+    const id=setInterval(()=>{
+      if(!ctx)return;
+      const o=ctx.createOscillator(); o.type='sine';
+      o.frequency.value=scale[Math.floor(Math.random()*scale.length)]*(Math.random()<.5?1:2);
+      const og=ctx.createGain(); og.gain.value=0;
+      o.connect(og); og.connect(g); o.start();
+      const t=ctx.currentTime;
+      og.gain.linearRampToValueAtTime(vol,t+0.05);
+      og.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
+      o.stop(t+1.7);
+    }, 1400+Math.random()*1200);
+    nodes.push({stop:()=>clearInterval(id)});
+  }
+  function pulse(g,nodes,freq,interval,vol){
+    const id=setInterval(()=>{
+      if(!ctx)return;
+      const o=ctx.createOscillator(); o.type='sine'; o.frequency.value=freq;
+      const og=ctx.createGain(); og.gain.value=0; o.connect(og); og.connect(g); o.start();
+      const t=ctx.currentTime;
+      og.gain.linearRampToValueAtTime(vol,t+0.04);
+      og.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+      o.stop(t+1);
+    }, interval*1000);
+    nodes.push({stop:()=>clearInterval(id)});
+  }
+
+  function fadeOut(sc, cb){
+    if(!sc){cb&&cb();return;}
+    const t=ctx.currentTime;
+    sc.g.gain.cancelScheduledValues(t);
+    sc.g.gain.setValueAtTime(sc.g.gain.value,t);
+    sc.g.gain.linearRampToValueAtTime(0,t+0.8);
+    setTimeout(()=>{ sc.nodes.forEach(n=>{try{n.stop&&n.stop();}catch(e){}}); cb&&cb(); },850);
+  }
+
+  return {
+    play(type){
+      ensure();
+      if(current && current.type===type) return;
+      const old=current;
+      const sc=build(type); sc.type=type; current=sc;
+      // fade in
+      const t=ctx.currentTime;
+      sc.g.gain.setValueAtTime(0,t);
+      sc.g.gain.linearRampToValueAtTime(1,t+1.2);
+      if(old) fadeOut(old);
+      started=true;
+    },
+    setVolume(v){ KD.settings.volume=v; if(master&&!KD.settings.muted) master.gain.linearRampToValueAtTime(v, (ctx?ctx.currentTime:0)+0.2); save(); },
+    toggleMute(){
+      KD.settings.muted=!KD.settings.muted;
+      if(master) master.gain.linearRampToValueAtTime(KD.settings.muted?0:KD.settings.volume,(ctx?ctx.currentTime:0)+0.3);
+      save(); return KD.settings.muted;
+    },
+    // short SFX
+    door(){
+      ensure();
+      const t=ctx.currentTime;
+      const o=ctx.createOscillator(); o.type='sawtooth';
+      o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(40,t+0.9);
+      const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=400;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(KD.settings.muted?0:0.18,t+0.1);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+      o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+1.2);
+    },
+    chime(){
+      ensure();
+      [523,659,784].forEach((fr,i)=>{
+        const t=ctx.currentTime+i*0.08;
+        const o=ctx.createOscillator();o.type='sine';o.frequency.value=fr;
+        const g=ctx.createGain();g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(KD.settings.muted?0:0.1,t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);
+        o.connect(g);g.connect(master);o.start(t);o.stop(t+0.7);
+      });
+    }
+  };
+})();
+
+/* ============================================================
+   PARTICLES — ambient gold motes
+   ============================================================ */
+(function particles(){
+  const c=document.getElementById('particles'), x=c.getContext('2d');
+  let w,h,parts=[];
+  function size(){ w=c.width=innerWidth; h=c.height=innerHeight;
+    const n=Math.min(60, Math.floor(w*h/26000));
+    parts=Array.from({length:n},()=>({
+      x:Math.random()*w,y:Math.random()*h,
+      r:Math.random()*1.8+.4, s:Math.random()*.3+.05,
+      o:Math.random()*.5+.1, d:Math.random()*Math.PI*2
+    }));
+  }
+  size(); addEventListener('resize',size);
+  (function loop(){
+    x.clearRect(0,0,w,h);
+    parts.forEach(p=>{
+      p.y-=p.s; p.x+=Math.sin(p.d+=0.01)*.2;
+      if(p.y<-5){p.y=h+5;p.x=Math.random()*w;}
+      x.beginPath();x.arc(p.x,p.y,p.r,0,7);
+      x.fillStyle=`rgba(201,162,75,${p.o})`;
+      x.shadowBlur=8;x.shadowColor='rgba(201,162,75,.6)';x.fill();
+    });
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ============================================================
+   SCREEN ROUTER + DOOR TRANSITION
+   ============================================================ */
+const screens=['disclaimer','loading','landing','dilemma','hall','chamber'];
+function show(id){
+  screens.forEach(s=>{
+    document.getElementById(s).classList.toggle('active', s===id);
+  });
+  // re-trigger fade-up animations
+  document.querySelectorAll(`#${id} .fadeup`).forEach(el=>{
+    el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+  });
+}
+function withDoors(cb){
+  const d=document.getElementById('doors');
+  d.style.pointerEvents='auto';
+  d.classList.add('closing');
+  Audio.door();
+  setTimeout(()=>{ cb(); }, 720);
+  setTimeout(()=>{ d.classList.remove('closing'); }, 760);
+  setTimeout(()=>{ d.style.pointerEvents='none'; }, 1500);
+}
+
+/* ============================================================
+   FLOW
+   ============================================================ */
+// Disclaimer -> Loading
+document.getElementById('continueBtn').onclick=()=>{ runLoading(); };
+
+function runLoading(){
+  show('loading');
+  Audio.play('hall'); // ambient begins (after user gesture)
+  const msgs=['Preparing the chambers...','Gathering the advisors...','Lighting the imperial halls...',
+    'Dusting ancient records...','Summoning forgotten wisdom...','Imperial Council Ready.'];
+  const fill=document.getElementById('loadFill'), msg=document.getElementById('loadMsg');
+  let i=0, prog=0;
+  const total=msgs.length;
+  const step=()=>{
+    msg.style.opacity=0;
+    setTimeout(()=>{ msg.textContent=msgs[i]; msg.style.opacity=1; },200);
+    prog=Math.round(((i+1)/total)*100); fill.style.width=prog+'%';
+    i++;
+    if(i<total){ setTimeout(step, 650+Math.random()*250); }
+    else { setTimeout(()=>{ show('landing'); }, 900); }
+  };
+  step();
+}
+
+// Landing -> Dilemma
+document.getElementById('seekBtn').onclick=()=>{
+  withDoors(()=>{ show('dilemma'); Audio.play('warm'); document.getElementById('dilemmaInput').focus(); });
+};
+
+// Dilemma input
+const dInput=document.getElementById('dilemmaInput');
+dInput.value = KD.dilemma||'';
+document.getElementById('charCount').textContent = dInput.value.length;
+dInput.addEventListener('input',()=>{
+  document.getElementById('charCount').textContent=dInput.value.length;
+  document.getElementById('dilemmaErr').classList.remove('show');
+});
+document.getElementById('submitDilemma').onclick=submitDilemma;
+function submitDilemma(){
+  const v=dInput.value.trim();
+  if(!v){ document.getElementById('dilemmaErr').classList.add('show'); dInput.focus(); return; }
+  KD.dilemma=v; save();
+  withDoors(()=>{ buildHall(); show('hall'); Audio.play('hall'); });
+}
+
+// Build advisor hall
+function buildHall(){
+  const grid=document.getElementById('advisorGrid');
+  grid.innerHTML='';
+  Object.values(ADVISORS).forEach((a,i)=>{
+    const card=document.createElement('button');
+    card.className='adv-card'; card.setAttribute('aria-label','Consult '+a.name);
+    card.innerHTML=`<div class="adv-portrait">${a.portrait}</div>
+      <div class="adv-name">${a.name}</div>
+      <div class="adv-title">${a.title}</div>
+      <div class="adv-philo">"${a.philo}"</div>`;
+    card.onclick=()=>enterChamber(a.id);
+    grid.appendChild(card);
+    setTimeout(()=>card.classList.add('in'), 80*i);
+  });
+}
+document.getElementById('backToDilemma').onclick=()=>{ withDoors(()=>{ show('dilemma'); Audio.play('warm'); }); };
+
+/* ---------- CHAMBER ---------- */
+function enterChamber(id){
+  KD.advisor=id; save();
+  const a=ADVISORS[id];
+  document.getElementById('chPortrait').innerHTML=a.portrait;
+  document.getElementById('chName').textContent=a.name;
+  document.getElementById('chTitle').textContent=a.title;
+  applyPalette(a.palette);
+  withDoors(()=>{
+    show('chamber');
+    Audio.play(a.sound.type);
+    renderConversation(id);
+  });
+}
+function applyPalette(pal){
+  // subtle tint of marble background per advisor
+  document.querySelector('.marble-bg').style.background=
+    `radial-gradient(ellipse at 25% 15%, ${pal[1]}55, transparent 55%),
+     radial-gradient(ellipse at 80% 90%, ${pal[0]}, transparent 60%),
+     repeating-linear-gradient(125deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px),
+     linear-gradient(160deg, ${pal[0]}, ${pal[0]} 50%, #0c0a07)`;
+}
+
+const chat=document.getElementById('chat');
+function renderConversation(id){
+  chat.innerHTML='';
+  if(!KD.conversations[id]) KD.conversations[id]=[];
+  const conv=KD.conversations[id];
+  if(conv.length===0){
+    // opening: user dilemma + advisor first reply
+    addMsg('user', KD.dilemma, false);
+    askAdvisor({mode:null, message:KD.dilemma, store:false, firstMsgIsDilemma:true});
+  } else {
+    conv.forEach(m=> addMsg(m.role, m.text, false));
+    scrollChat();
+  }
+  showFollowups();
+}
+
+function addMsg(role,text,animate=true,typewriter=false){
+  const el=document.createElement('div');
+  el.className='msg '+(role==='user'?'user':'adv');
+  if(!animate) el.style.animation='none';
+  if(role!=='user'){
+    el.innerHTML=`<span class="who">${ADVISORS[KD.advisor].name}</span><span class="body"></span>`;
+    chat.appendChild(el);
+    const body=el.querySelector('.body');
+    if(typewriter){ typeWriter(body,text); } else { body.textContent=text; }
+  } else {
+    el.textContent=text; chat.appendChild(el);
+  }
+  scrollChat();
+  return el;
+}
+function typeWriter(node,text){
+  let i=0; node.textContent='';
+  const speed= text.length>320? 9 : 16;
+  const t=setInterval(()=>{
+    node.textContent += text[i++]||'';
+    scrollChat();
+    if(i>=text.length) clearInterval(t);
+  }, speed);
+}
+function scrollChat(){ chat.scrollTop=chat.scrollHeight; }
+
+function showTyping(){
+  const t=document.createElement('div'); t.className='typing'; t.id='typingEl';
+  t.innerHTML='<span></span><span></span><span></span>';
+  chat.appendChild(t); scrollChat(); return t;
+}
+
+async function askAdvisor({mode, message, store=true, firstMsgIsDilemma=false}){
+  const id=KD.advisor;
+  if(store && message){ KD.conversations[id].push({role:'user',text:message}); }
+  const typing=showTyping();
+  const reply=await AdvisorEngine.generate({
+    advisorId:id, dilemma:KD.dilemma,
+    history:KD.conversations[id], message, mode
+  });
+  typing.remove();
+  KD.conversations[id].push({role:'adv',text:reply});
+  Audio.chime();
+  addMsg('adv', reply, true, true);
+  save();
+}
+
+// followups
+const FOLLOWUPS=[
+  {label:'Clarify this advice', mode:'clarify'},
+  {label:'Challenge this advice', mode:'challenge'},
+  {label:'Give me examples', mode:'examples'},
+  {label:'What would you do?', mode:'personal'},
+];
+function showFollowups(){
+  const fu=document.getElementById('followups'); fu.innerHTML='';
+  FOLLOWUPS.forEach(f=>{
+    const c=document.createElement('button'); c.className='chip'; c.textContent=f.label;
+    c.onclick=()=>{
+      addMsg('user', f.label);
+      KD.conversations[KD.advisor].push({role:'user',text:f.label});
+      askAdvisor({mode:f.mode, store:false});
+    };
+    fu.appendChild(c);
+  });
+}
+
+// composer
+const chatInput=document.getElementById('chatInput');
+function sendChat(){
+  const v=chatInput.value.trim(); if(!v) return;
+  chatInput.value='';
+  addMsg('user', v);
+  askAdvisor({mode:null, message:v});
+}
+document.getElementById('sendBtn').onclick=sendChat;
+chatInput.addEventListener('keydown',e=>{ if(e.key==='Enter') sendChat(); });
+
+// chamber tools
+document.getElementById('changeAdvisor').onclick=()=>{
+  withDoors(()=>{ buildHall(); show('hall'); Audio.play('hall'); resetPalette(); });
+};
+document.getElementById('clearChat').onclick=()=>{
+  if(confirm('Clear this conversation with the advisor?')){
+    KD.conversations[KD.advisor]=[]; save(); renderConversation(KD.advisor);
+  }
+};
+document.getElementById('exportChat').onclick=()=>{
+  const a=ADVISORS[KD.advisor];
+  let txt=`The Kaiser's Dilemma — Council of ${a.name}\n`;
+  txt+=`Dilemma: ${KD.dilemma}\n${'='.repeat(40)}\n\n`;
+  KD.conversations[KD.advisor].forEach(m=>{
+    txt+=(m.role==='user'?'You':a.name)+': '+m.text+'\n\n';
+  });
+  const blob=new Blob([txt],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url; link.download=`kaisers-dilemma-${a.id}.txt`; link.click();
+  URL.revokeObjectURL(url);
+};
+document.getElementById('homeBtn').onclick=()=>{
+  if(confirm('Return to the grand hall? Your conversations are saved.')){
+    withDoors(()=>{ show('landing'); Audio.play('hall'); resetPalette(); });
+  }
+};
+function resetPalette(){
+  document.querySelector('.marble-bg').style.background='';
+}
+
+/* ============================================================
+   AUDIO CONTROLS
+   ============================================================ */
+const muteBtn=document.getElementById('muteBtn'), volSlider=document.getElementById('volSlider');
+volSlider.value=Math.round(KD.settings.volume*100);
+muteBtn.textContent=KD.settings.muted?'🔇':'♪';
+muteBtn.onclick=()=>{ const m=Audio.toggleMute(); muteBtn.textContent=m?'🔇':'♪'; };
+volSlider.addEventListener('input',()=>{
+  const v=volSlider.value/100; Audio.setVolume(v);
+  if(KD.settings.muted && v>0){ KD.settings.muted=false; muteBtn.textContent='♪'; save(); }
+});
+
+/* clear all memories */
+function clearAll(){
+  if(confirm('This will erase all dilemmas, conversations, and settings. Proceed?')){
+    localStorage.removeItem(STORE);
+    location.reload();
+  }
+}
+document.getElementById('clearMem').onclick=clearAll;
+document.getElementById('clearMem').addEventListener('keydown',e=>{ if(e.key==='Enter') clearAll(); });
+
+/* keyboard: Enter on disclaimer */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && document.getElementById('disclaimer').classList.contains('active')){
+    document.getElementById('continueBtn').click();
+  }
+});
+
+/* resume audio on first interaction (mobile autoplay policy) */
+['click','touchstart','keydown'].forEach(ev=>{
+  document.addEventListener(ev,function once(){ /* gesture noted; Audio.ensure runs on play */ }, {once:true,passive:true});
+});
+</script>
+</body>
+</html>
